@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftShare — API Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0e17;
+    --surface:   #111827;
+    --card:      #161d2e;
+    --border:    #1e2d45;
+    --accent:    #38bdf8;
+    --accent2:   #818cf8;
+    --accent3:   #34d399;
+    --accent4:   #fb923c;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --get:       #34d399;
+    --ws-out:    #38bdf8;
+    --ws-in:     #c084fc;
+    --badge-bg:  #0f2027;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background grid ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Glow orbs ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width: 500px; height: 500px; background: #38bdf8; top: -100px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: #818cf8; bottom: 100px; left: -150px; }
+
+  /* ── Layout ── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  /* ── Header ── */
+  header {
+    margin-bottom: 60px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .logo-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 30px rgba(56,189,248,0.3);
+  }
+
+  .logo-text {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .version-badge {
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.25);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+
+  h1 span {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  /* ── Section headers ── */
+  .section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.2s; }
+  .section:nth-child(4) { animation-delay: 0.3s; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .icon-http  { background: rgba(52,211,153,0.12); }
+  .icon-send  { background: rgba(56,189,248,0.12); }
+  .icon-recv  { background: rgba(192,132,252,0.12); }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 13px;
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card.get::before  { background: var(--get); }
+  .card.ws-out::before { background: var(--ws-out); }
+  .card.ws-in::before  { background: var(--ws-in); }
+
+  .card:hover {
+    border-color: rgba(56,189,248,0.25);
+    transform: translateX(4px);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .method-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .badge-get    { background: rgba(52,211,153,0.15); color: var(--get); border: 1px solid rgba(52,211,153,0.3); }
+  .badge-ws-out { background: rgba(56,189,248,0.12); color: var(--ws-out); border: 1px solid rgba(56,189,248,0.25); }
+  .badge-ws-in  { background: rgba(192,132,252,0.12); color: var(--ws-in); border: 1px solid rgba(192,132,252,0.25); }
+
+  .endpoint-path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 2px;
+    flex: 1;
+  }
+
+  .endpoint-path .param {
+    color: var(--accent4);
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 2px;
+    flex: 1;
+  }
+
+  .card-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+
+  /* ── Example box ── */
+  .example {
+    background: #0d1520;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 10px;
+  }
+
+  .example-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .example-url {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent3);
+    word-break: break-all;
+  }
+
+  /* ── Returns chips ── */
+  .returns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .chip.highlight { color: var(--accent); background: rgba(56,189,248,0.08); border-color: rgba(56,189,248,0.2); }
+
+  /* ── Info box ── */
+  .info-box {
+    background: rgba(56,189,248,0.06);
+    border: 1px solid rgba(56,189,248,0.18);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .info-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  .info-text {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+
+  .info-text strong { color: var(--accent); }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* ── Animation ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Quick nav ── */
+  .quick-nav {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .nav-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .nav-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(56,189,248,0.06);
+  }
+
+  /* ── Count badge ── */
+  .count {
+    display: inline-block;
+    background: rgba(56,189,248,0.12);
+    color: var(--accent);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 1px 7px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-row">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">SwiftShare</span>
+      <span class="version-badge">v7.0</span>
+    </div>
+    <h1>API <span>Reference</span></h1>
+    <p class="subtitle">All endpoints and real-time events in your SwiftShare project — explained in plain language so you know exactly what each one does.</p>
+  </header>
+
+  <!-- Quick Nav -->
+  <div class="quick-nav">
+    <a href="#http" class="nav-pill">🌐 HTTP Endpoints</a>
+    <a href="#send" class="nav-pill">📤 Client → Server Events</a>
+    <a href="#recv" class="nav-pill">📥 Server → Client Events</a>
+  </div>
+
+  <!-- Info box -->
+  <div class="info-box">
+    <span class="info-icon">💡</span>
+    <div class="info-text">
+      Your project has <strong>2 types of communication</strong>: regular <strong>HTTP endpoints</strong> (like normal websites — you visit a URL and get data back) and <strong>Socket.IO events</strong> (real-time two-way connection — like a live chat, used for file transfer). Both work together to make SwiftShare function.
+    </div>
+  </div>
+
+  <!-- ── SECTION 1: HTTP ── -->
+  <div class="section" id="http">
+    <div class="section-header">
+      <div class="section-icon icon-http">🌐</div>
+      <span class="section-title">HTTP REST Endpoints <span class="count">8</span></span>
+      <span class="section-desc">visit in browser / fetch()</span>
+    </div>
+
+    <!-- / -->
+    <div class="card get">
+      <div class="card-top">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/</span>
+      </div>
+      <p class="card-desc">Opens the <strong>main SwiftShare app</strong> — this is the page where users create halls, share files, and see connected devices. This is what your users visit first.</p>
+      <div class="example">
+        <div class="example-label">Example</div>
+        <div class="example-url">https://your-app.onrender.com/</div>
+      </div>
+      <div class="returns">
+        <span class="chip highlight">Returns: index.html</span>
+      </div>
+    </div>
+
+    <!-- /admin -->
+    <div class="card get">
+      <div class="card-top">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/admin</span>
+      </div>
+      <p class="card-desc">Opens your <strong>admin monitoring dashboard</strong> — here you can see all halls, file transfers, registered devices, and live server stats with charts. Think of it as your control panel.</p>
+      <div class="example">
+        <div class="example-label">Example</div>
+        <div class="example-url">https://your-app.onrender.com/admin</div>
+      </div>
+      <div class="returns">
+        <span class="chip highlight">Returns: admin.html</span>
+      </div>
+    </div>
+
+    <!-- /health -->
+    <div class="card get">
+      <div class="card-top">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/health</span>
+      </div>
+      <p class="card-desc">A quick <strong>live status check</strong> — shows how many halls are currently active, how many people are connected right now, and how long the server has been running. Useful to confirm your server is alive.</p>
+      <div class="example">
+        <div class="example-label">Example Response</div>
+        <div class="example-url">{ "status": "ok", "halls": 3, "peers": 7, "uptime": 3600 }</div>
+      </div>
+      <div class="returns">
+        <span class="chip">status</span>
+        <span class="chip">halls count</span>
+        <span class="chip">peers count</span>
+        <span class="chip">uptime (seconds)</span>
+        <span class="chip">hallList[]</span>
+      </div>
+    </div>
+
+    <!-- /api/stats -->
+    <div class="card get">
+      <div class="card-top">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/api/stats</span>
+      </div>
+      <p class="card-desc">Returns <strong>overall database totals</strong> — how many files have been transferred ever, how many users have connected, total halls created, and total bytes of data moved. Also includes a chart of the last 7 days of activity. This powers the Overview tab in your admin panel.</p>
+      <div class="example">
+        <div class="example-label">Example Response</div>
+        <div class="example-url">{ "totalTransfers": 142, "totalUsers": 38, "totalHalls": 21, "totalBytes": 5200000000, "last7days": [...] }</div>
+      </div>
+      <div class="returns">
+        <span class="chip">totalTransfers</span>
+        <span class="chip">totalUsers</span>
+        <span class="chip">totalHalls</span>
+        <span class="chip">totalBytes</span>
+        <span class="chip highlight">last7days[]</span>
+      </div>
+    </div>
+
+    <!-- /api/transfers -->
+    <div class="card get">
+      <div class="card-top">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/api/transfers</span>
+      </div>
+      <p class="card-desc">Returns a <strong>list of all file transfers</strong> ever recorded — who sent what file, to whom, from which hall, how big it was, and whether it completed successfully. By default shows the latest 200. You can get more by adding <code style="color:var(--accent4)">?limit=500</code> to the URL.</p>
+      <div class="example">
+        <div class="example-label">With limit</div>
+        <div class="example-url">https://your-app.onrender.com/api/transfers?limit=500</div>
+      </div>
+      <div class="returns">
+        <span class="chip">file_name</span>
+        <span class="chip">file_size</span>
+        <span class="chip">sender_name</span>
+        <span class="chip">receiver_name</span>
+        <span class="chip">hall_code</span>
+        <span class="chip highlight">status (done/failed)</span>
+      </div>
+    </div>
+
+    <!-- /api/halls -->
+    <div class="card get">
+      <div class="card-top">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/api/halls</span>
+      </div>
+      <p class="card-desc">Returns a <strong>list of all Transfer Halls</strong> ever created — their 6-character codes, when they were created, who made them, and how many transfers happened inside each one. Shows up to 200 halls.</p>
+      <div class="example">
+        <div class="example-label">Example Response</div>
+        <div class="example-url">[ { "code": "ABC123", "total_transfers": 5, "created_at": 1720000000 }, ... ]</div>
+      </div>
+      <div class="returns">
+        <span class="chip">code</span>
+        <span class="chip">created_by</span>
+        <span class="chip">created_at</span>
+        <span class="chip">total_transfers</span>
+        <span class="chip">last_active</span>
+      </div>
+    </div>
+
+    <!-- /api/users -->
+    <div class="card get">
+      <div class="card-top">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/api/users</span>
+      </div>
+      <p class="card-desc">Returns a <strong>list of all devices</strong> that have ever connected — their name, device type, how many files they sent, how much data they transferred, and when they were first/last seen. No real names or IPs are stored — just a hashed fingerprint.</p>
+      <div class="example">
+        <div class="example-label">Example Response</div>
+        <div class="example-url">[ { "name": "Anil's Phone", "files_sent": 12, "total_sent": 98000000 }, ... ]</div>
+      </div>
+      <div class="returns">
+        <span class="chip">name</span>
+        <span class="chip">device_type</span>
+        <span class="chip">files_sent</span>
+        <span class="chip">total_sent (bytes)</span>
+        <span class="chip">first_seen</span>
+        <span class="chip">last_seen</span>
+      </div>
+    </div>
+
+    <!-- /api/hall/:code/history -->
+    <div class="card get">
+      <div class="card-top">
+        <span class="method-badge badge-get">GET</span>
+        <span class="endpoint-path">/api/hall/<span class="param">:code</span>/history</span>
+      </div>
+      <p class="card-desc">Returns the <strong>full transfer history for one specific hall</strong>. Replace <code style="color:var(--accent4)">:code</code> with the actual 6-character hall code. Useful to look up exactly what was shared in a specific session. Returns up to 100 records.</p>
+      <div class="example">
+        <div class="example-label">Example — Hall "XK92BZ"</div>
+        <div class="example-url">https://your-app.onrender.com/api/hall/XK92BZ/history</div>
+      </div>
+      <div class="returns">
+        <span class="chip">file_name</span>
+        <span class="chip">file_size</span>
+        <span class="chip">sender_name</span>
+        <span class="chip">status</span>
+        <span class="chip highlight">sender_device</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 2: Client → Server ── -->
+  <div class="section" id="send">
+    <div class="section-header">
+      <div class="section-icon icon-send">📤</div>
+      <span class="section-title">Client → Server Events <span class="count">5</span></span>
+      <span class="section-desc">socket.emit()</span>
+    </div>
+
+    <div class="info-box" style="margin-bottom:20px;">
+      <span class="info-icon">🔌</span>
+      <div class="info-text">These are <strong>Socket.IO events</strong> — your browser sends these to the server over a live WebSocket connection. They are not URLs. The <code style="font-family:monospace;color:var(--accent)">SwiftShareEngine</code> class in <code style="font-family:monospace;color:var(--accent)">swiftshare-engine.js</code> handles all of these for you automatically.</div>
+    </div>
+
+    <!-- join-hall -->
+    <div class="card ws-out">
+      <div class="card-top">
+        <span class="method-badge badge-ws-out">EMIT</span>
+        <span class="card-title">join-hall</span>
+      </div>
+      <p class="card-desc">Sent when a user <strong>enters a hall code and joins</strong>. The server validates the 6-character code, registers the device in the database, and notifies all other people already in that hall that someone new arrived.</p>
+      <div class="example">
+        <div class="example-label">Data sent</div>
+        <div class="example-url">{ hallCode: "ABC123", name: "Anil's Laptop", deviceType: "Mozilla/5.0..." }</div>
+      </div>
+    </div>
+
+    <!-- leave-hall -->
+    <div class="card ws-out">
+      <div class="card-top">
+        <span class="method-badge badge-ws-out">EMIT</span>
+        <span class="card-title">leave-hall</span>
+      </div>
+      <p class="card-desc">Sent when a user <strong>manually leaves a hall</strong> (e.g. clicks Leave or closes the tab cleanly). The server removes them from the hall and tells all other members they left. The <code style="color:var(--accent4)">disconnect</code> event also triggers this automatically.</p>
+      <div class="example">
+        <div class="example-label">Data sent</div>
+        <div class="example-url">{ } — no extra data needed, server knows who you are</div>
+      </div>
+    </div>
+
+    <!-- transfer-start -->
+    <div class="card ws-out">
+      <div class="card-top">
+        <span class="method-badge badge-ws-out">EMIT</span>
+        <span class="card-title">transfer-start</span>
+      </div>
+      <p class="card-desc">Sent <strong>before sending any chunks</strong> — announces that a file transfer is about to begin. This lets the receiving device show a progress bar and prepare to receive data. The server also records this transfer in the database at this point.</p>
+      <div class="example">
+        <div class="example-label">Data sent</div>
+        <div class="example-url">{ to: "all", meta: { fileName: "photo.jpg", fileSize: 4200000, fileMime: "image/jpeg", totalChunks: 17 } }</div>
+      </div>
+    </div>
+
+    <!-- file-chunk -->
+    <div class="card ws-out">
+      <div class="card-top">
+        <span class="method-badge badge-ws-out">EMIT</span>
+        <span class="card-title">file-chunk</span>
+      </div>
+      <p class="card-desc">The <strong>actual file data</strong> — sent repeatedly, one 256 KB piece at a time. 8 chunks are sent in parallel at once (a sliding window), then the engine waits for acknowledgement before sending the next 8. The server just passes each chunk directly to the receiver — it never saves the file data.</p>
+      <div class="example">
+        <div class="example-label">Data sent (simplified)</div>
+        <div class="example-url">{ to: "all", meta: { chunkIndex: 3, totalChunks: 17, fileId: "abc-xyz" }, chunk: &lt;ArrayBuffer 256KB&gt; }</div>
+      </div>
+    </div>
+
+    <!-- transfer-done -->
+    <div class="card ws-out">
+      <div class="card-top">
+        <span class="method-badge badge-ws-out">EMIT</span>
+        <span class="card-title">transfer-done</span>
+      </div>
+      <p class="card-desc">Sent <strong>after all chunks have been delivered</strong>. Tells the server the transfer is complete — the server then marks it as "done" in the database and updates the sender's stats (files sent, bytes sent).</p>
+      <div class="example">
+        <div class="example-label">Data sent</div>
+        <div class="example-url">{ to: "all" } — or { to: "socket-id-xyz" } for targeted transfer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 3: Server → Client ── -->
+  <div class="section" id="recv">
+    <div class="section-header">
+      <div class="section-icon icon-recv">📥</div>
+      <span class="section-title">Server → Client Events <span class="count">8</span></span>
+      <span class="section-desc">socket.on()</span>
+    </div>
+
+    <!-- hall-joined -->
+    <div class="card ws-in">
+      <div class="card-top">
+        <span class="method-badge badge-ws-in">ON</span>
+        <span class="card-title">hall-joined</span>
+      </div>
+      <p class="card-desc">Received by <strong>you</strong> after successfully joining a hall. Contains your socket ID and a list of everyone already in the hall so your UI can show who's connected.</p>
+      <div class="example">
+        <div class="example-label">Data received</div>
+        <div class="example-url">{ hallCode: "ABC123", myId: "xk9z...", peers: [ { id: "...", name: "Disha's Phone" } ] }</div>
+      </div>
+    </div>
+
+    <!-- peer-joined -->
+    <div class="card ws-in">
+      <div class="card-top">
+        <span class="method-badge badge-ws-in">ON</span>
+        <span class="card-title">peer-joined</span>
+      </div>
+      <p class="card-desc">Received by <strong>everyone already in the hall</strong> when a new device joins. Used to add the new person to the device list in the UI.</p>
+      <div class="example">
+        <div class="example-label">Data received</div>
+        <div class="example-url">{ id: "abc123", name: "Dhaval's Mac", deviceType: "Mozilla/5.0..." }</div>
+      </div>
+    </div>
+
+    <!-- peer-left -->
+    <div class="card ws-in">
+      <div class="card-top">
+        <span class="method-badge badge-ws-in">ON</span>
+        <span class="card-title">peer-left</span>
+      </div>
+      <p class="card-desc">Received by <strong>everyone in the hall</strong> when a device disconnects or leaves. The engine also uses this to automatically clean up any incomplete file transfers from that peer to free memory.</p>
+      <div class="example">
+        <div class="example-label">Data received</div>
+        <div class="example-url">{ id: "abc123", name: "Dhaval's Mac" }</div>
+      </div>
+    </div>
+
+    <!-- transfer-start -->
+    <div class="card ws-in">
+      <div class="card-top">
+        <span class="method-badge badge-ws-in">ON</span>
+        <span class="card-title">transfer-start</span>
+      </div>
+      <p class="card-desc">Received by the <strong>target device(s)</strong> before chunks arrive. Used to immediately show a progress bar with the file name and size so the user knows a transfer is incoming.</p>
+      <div class="example">
+        <div class="example-label">Data received</div>
+        <div class="example-url">{ from: "abc...", fromName: "Anil's Laptop", meta: { fileName: "photo.jpg", fileSize: 4200000 } }</div>
+      </div>
+    </div>
+
+    <!-- file-chunk (incoming) -->
+    <div class="card ws-in">
+      <div class="card-top">
+        <span class="method-badge badge-ws-in">ON</span>
+        <span class="card-title">file-chunk</span>
+      </div>
+      <p class="card-desc">Received by the target device for <strong>each 256KB piece of the file</strong>. The engine collects all chunks in order and once all have arrived, assembles them into a complete file and gives the user a download link automatically.</p>
+      <div class="example">
+        <div class="example-label">Data received</div>
+        <div class="example-url">{ from: "abc...", meta: { chunkIndex: 3, totalChunks: 17 }, chunk: &lt;ArrayBuffer&gt; }</div>
+      </div>
+    </div>
+
+    <!-- transfer-done (incoming) -->
+    <div class="card ws-in">
+      <div class="card-top">
+        <span class="method-badge badge-ws-in">ON</span>
+        <span class="card-title">transfer-done</span>
+      </div>
+      <p class="card-desc">Received when the <strong>sender finishes sending</strong>. Signals to the receiver that all chunks have been sent so it can finalize the file download.</p>
+      <div class="example">
+        <div class="example-label">Data received</div>
+        <div class="example-url">{ from: "abc...", fromName: "Anil's Laptop" }</div>
+      </div>
+    </div>
+
+    <!-- send-progress -->
+    <div class="card ws-in">
+      <div class="card-top">
+        <span class="method-badge badge-ws-in">ON</span>
+        <span class="card-title">send-progress</span>
+      </div>
+      <p class="card-desc">Received <strong>only by the sender</strong> — the server echoes back the current progress percentage as chunks are relayed. This is what drives the progress bar on the sender's screen.</p>
+      <div class="example">
+        <div class="example-label">Data received</div>
+        <div class="example-url">{ fileId: "abc-xyz", pct: 47 }</div>
+      </div>
+    </div>
+
+    <!-- error-msg -->
+    <div class="card ws-in">
+      <div class="card-top">
+        <span class="method-badge badge-ws-in">ON</span>
+        <span class="card-title">error-msg</span>
+      </div>
+      <p class="card-desc">Received when the <strong>server rejects something</strong> — for example, if you try to join more than 10 halls per minute (rate limit), or if a hall code is invalid. Displays an error message in the UI.</p>
+      <div class="example">
+        <div class="example-label">Data received</div>
+        <div class="example-url">"Too many requests. Please wait a moment."</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    SwiftShare v7 — B.Sc. IT Project 2024–25 · Swaminarayan University<br>
+    <span style="opacity:0.4; font-size:12px; margin-top:6px; display:block;">8 HTTP endpoints · 5 client events · 8 server events</span>
+  </footer>
+
+</div>
+</body>
+</html>
